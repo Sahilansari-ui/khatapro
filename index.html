@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HisaabOS — Smart Khata, Voice Entry &amp; Itemized Ledger</title>
+  <meta name="description" content="Next-gen private Khata &amp; business ledger. Voice &amp; smart-text entries, itemized bills, Customer/Supplier/Friend tags, auto Title-Case, Hindi/English/Hinglish, App Lock password, WhatsApp reminders &amp; A4 statements." />
+  <meta name="theme-color" content="#3730a3" id="metaThemeColor" />
+  <link rel="canonical" href="https://sahilansari-ui.github.io/khatapro/" />
+  <link rel="manifest" href="./manifest.json?v=1" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='55%25' stop-color='%233730a3'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='120' fill='url(%23g)'/%3E%3Cpath d='M156 142h52v90h96v-90h52v228h-52v-92h-96v92h-52z' fill='%23ffffff'/%3E%3Ccircle cx='376' cy='136' r='28' fill='%2334d399'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="HisaabOS — Smart Khata &amp; Itemized Business Ledger" />
+  <meta property="og:description" content="Track Lena/Dena with voice entries, itemized bills, party relations, App Lock security &amp; clean A4 statements — 100% free &amp; private." />
+  <meta property="og:url" content="https://sahilansari-ui.github.io/khatapro/" />
+  <meta property="og:type" content="website" />
+
+  <!-- Executive Typography (gracefully falls back to system fonts offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css?v=1" />
+</head>
+<body>
+
+  <!-- ANIMATED BRAND SPLASH -->
+  <div id="appSplash" class="app-splash" aria-hidden="true">
+    <div class="splash-mark">
+      <span class="splash-monogram">H</span>
+      <i class="splash-dot"></i>
+    </div>
+    <div class="splash-title">HisaabOS</div>
+    <div class="splash-sub">Smart Ledger &bull; Voice Entry &bull; Private Vault</div>
+    <div class="splash-bar"><span></span></div>
+  </div>
+
+  <!-- PASSWORD / APP LOCK SCREEN -->
+  <div id="lockScreen" class="lock-screen" hidden aria-modal="true" role="dialog" aria-labelledby="lockTitle">
+    <div class="lock-card">
+      <div class="lock-emblem">
+        <svg class="ico lg" viewBox="0 0 24 24"><use href="#i-lock"/></svg>
+      </div>
+      <h2 id="lockTitle" data-i18n="lockTitle">HisaabOS Locked</h2>
+      <p id="lockSub" class="lock-sub" data-i18n="lockSub">Enter your password or PIN to unlock your private ledger.</p>
+      <form id="unlockForm" autocomplete="off">
+        <div class="lock-input-wrap">
+          <input id="unlockPassInput" type="password" placeholder="Password / PIN" autocomplete="current-password" required />
+          <button id="toggleUnlockEyeBtn" type="button" class="lock-eye-btn" aria-label="Show or hide password">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-eye"/></svg>
+          </button>
+        </div>
+        <div id="lockErrorMsg" class="lock-err" role="alert"></div>
+        <button id="unlockSubmitBtn" type="submit" class="btn btn-primary btn-block" data-i18n="lockUnlockBtn">Unlock Vault</button>
+      </form>
+      <div class="lock-footer-links">
+        <button id="lockHintBtn" type="button" class="text-btn" style="display:none;" data-i18n="lockHintBtn">Show Hint</button>
+        <span id="lockHintText" class="lock-hint-text"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNIFORM SVG ICON SPRITE (1.9px Stroke Executive Line Icons) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/></symbol>
+    <symbol id="i-arrow-up-r" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></symbol>
+    <symbol id="i-arrow-dn-l" viewBox="0 0 24 24"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="16 17 7 17 7 8"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2.5-1.5L9 22l3-1.5L15 22l2.5-1.5L20 22V2l-2.5 1.5L15 2l-3 1.5L9 2 6.5 3.5 4 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><line x1="8" y1="6" x2="8.01" y2="6"/><line x1="16" y1="6" x2="16.01" y2="6"/><line x1="12" y1="6" x2="12.01" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+
+    <!-- STICKY GLASS TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" id="topBrandBtn" role="button" tabindex="0" aria-label="HisaabOS Home">
+          <div class="brand-logo">H<i class="logo-dot"></i></div>
+          <div class="brand-copy">
+            <strong>HisaabOS</strong>
+            <span data-i18n="brandSub">Smart Khata &amp; Ledger</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <select id="langSelect" class="lang-select" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="hi">हिंदी</option>
+            <option value="hinglish">Hinglish</option>
+          </select>
+
+          <button id="privacyMaskBtn" type="button" class="icon-btn" title="Hide / Show Amounts" aria-label="Hide or show balances">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-eye"/></svg>
+          </button>
+
+          <button id="quickLockBtn" type="button" class="icon-btn" title="Lock App Now" aria-label="Lock app" style="display:none;">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-lock"/></svg>
+          </button>
+
+          <button id="installAppBtn" type="button" class="btn btn-soft btn-sm" style="display:none;">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-download"/></svg>
+            <span data-i18n="installApp">App</span>
+          </button>
+
+          <button id="themeToggleBtn" type="button" class="icon-btn" title="Switch Theme" aria-label="Switch light or dark theme">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- RESPONSIVE NAVIGATION (Mobile Bottom Dock / Desktop Sidebar) -->
+    <nav class="app-nav" aria-label="Primary Navigation">
+      <div class="nav-brand-desk">
+        <div class="brand-logo">H<i class="logo-dot"></i></div>
+        <div class="brand-copy">
+          <strong>HisaabOS</strong>
+          <span data-i18n="brandSub">Smart Khata &amp; Ledger</span>
+        </div>
+      </div>
+
+      <button type="button" class="nav-item active" data-view="home">
+        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><use href="#i-home"/></svg></span>
+        <span data-i18n="navHome">Overview</span>
+      </button>
+
+      <button type="button" class="nav-item" data-view="ledger">
+        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><use href="#i-receipt"/></svg></span>
+        <span data-i18n="navLedger">Daybook</span>
+      </button>
+
+      <button type="button" class="nav-item" data-view="insights">
+        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><use href="#i-chart"/></svg></span>
+        <span data-i18n="navInsights">Analytics</span>
+      </button>
+
+      <button type="button" class="nav-item" data-view="settings">
+        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><use href="#i-settings"/></svg></span>
+        <span data-i18n="navSettings">Settings</span>
+      </button>
+
+      <div class="nav-desk-footer">
+        <button id="deskNewEntryBtn" type="button" class="btn btn-primary btn-block">
+          <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-plus"/></svg>
+          <span data-i18n="btnNewEntry">New Entry</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="app-main">
+
+      <!-- ==================== VIEW 1: OVERVIEW / PARTIES ==================== -->
+      <section id="view-home" class="view active">
+
+        <!-- Executive Net Position Hero -->
+        <div class="hero-panel">
+          <div class="hero-top">
+            <div class="hero-meta">
+              <span class="live-chip"><i class="live-dot"></i> <span id="heroBizLabel">HisaabOS Vault</span></span>
+              <span id="heroPartyCount" class="hero-count">0 Parties</span>
+            </div>
+            <div class="hero-quick-btns">
+              <button id="heroAddPartyBtn" type="button" class="btn btn-glass btn-sm">
+                <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-users"/></svg>
+                <span data-i18n="btnAddParty">+ Party</span>
+              </button>
+              <button id="heroAddEntryBtn" type="button" class="btn btn-white btn-sm">
+                <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-plus"/></svg>
+                <span data-i18n="btnNewEntry">New Entry</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="hero-net">
+              <small data-i18n="heroNetLbl">Net Balance Position</small>
+              <div id="heroNetValue" class="hero-net-val maskable">&#8377;0</div>
+              <span id="heroNetSub" class="hero-net-sub">All accounts settled</span>
+            </div>
+            <div class="hero-split">
+              <div class="metric-box gave">
+                <div class="metric-head">
+                  <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-arrow-up-r"/></svg>
+                  <span data-i18n="metricGet">To Receive (Lena)</span>
+                </div>
+                <strong id="heroGetTotal" class="maskable">&#8377;0</strong>
+                <small id="heroGetCount">0 accounts</small>
+              </div>
+              <div class="metric-box got">
+                <div class="metric-head">
+                  <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-arrow-dn-l"/></svg>
+                  <span data-i18n="metricGive">To Pay (Dena)</span>
+                </div>
+                <strong id="heroGiveTotal" class="maskable">&#8377;0</strong>
+                <small id="heroGiveCount">0 accounts</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SMART VOICE & AI-STYLE QUICK ENTRY BAR -->
+        <div class="smart-bar-card">
+          <div class="smart-bar-head">
+            <div class="smart-title">
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-spark"/></svg>
+              <strong data-i18n="smartTitle">Smart Voice / Text Entry</strong>
+            </div>
+            <span class="smart-badge" id="voiceLangBadge">HI / EN</span>
+          </div>
+
+          <div class="smart-input-row">
+            <button id="voiceMicBtn" type="button" class="mic-btn" title="Speak Entry" aria-label="Speak entry using microphone">
+              <svg class="ico" viewBox="0 0 24 24"><use href="#i-mic"/></svg>
+            </button>
+            <input id="smartInput" type="text" class="smart-inp" placeholder="e.g. Raju dost ko 500 udhaar diya • Gupta se 2 kg cheeni 90 ki liya" aria-label="Type or speak entry" />
+            <button id="smartParseBtn" type="button" class="btn btn-primary btn-sm" data-i18n="smartParse">Parse</button>
+          </div>
+
+          <div id="voiceStatusLine" class="voice-status" hidden></div>
+
+          <div class="smart-hints" id="smartHintChips"></div>
+
+          <!-- Instant Parsed Confirmation Preview -->
+          <div id="smartPreviewBox" class="smart-preview" hidden></div>
+        </div>
+
+        <!-- Alert Banner for Overdue Accounts -->
+        <div id="overdueStrip" class="overdue-strip" hidden>
+          <div class="overdue-left">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-alert"/></svg>
+            <span id="overdueStripText"></span>
+          </div>
+          <button id="overdueJumpBtn" type="button" class="text-btn" data-i18n="viewAll">View</button>
+        </div>
+
+        <!-- Search + Sort + Relation Filter Chips -->
+        <div class="list-toolbar">
+          <div class="search-wrap">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+            <input id="homeSearch" type="search" class="search-inp" placeholder="Search name, phone, item (e.g. Cheeni)..." aria-label="Search parties or items" />
+          </div>
+          <select id="homeSort" class="sort-select" aria-label="Sort parties">
+            <option value="recent" data-i18n="sortRecent">Recent</option>
+            <option value="highest" data-i18n="sortHigh">Highest Due</option>
+            <option value="oldest" data-i18n="sortOld">Oldest Unpaid</option>
+            <option value="name" data-i18n="sortName">Name A–Z</option>
+          </select>
+        </div>
+
+        <div id="relationPills" class="pill-scroll" role="group" aria-label="Filter by relation"></div>
+
+        <!-- Party Cards Grid -->
+        <div class="section-bar">
+          <span data-i18n="secParties">Accounts &amp; Contacts</span>
+          <span id="showingPartyMeta" class="mono-meta">0</span>
+        </div>
+
+        <div id="partyGrid" class="party-grid"></div>
+      </section>
+
+      <!-- ==================== VIEW 2: SINGLE PARTY DETAIL / STATEMENT ==================== -->
+      <section id="view-party" class="view">
+        <div class="party-hero">
+          <div class="ph-top">
+            <button id="ptBackBtn" type="button" class="ph-icon-btn" aria-label="Back to Overview">
+              <svg class="ico" viewBox="0 0 24 24"><use href="#i-back"/></svg>
+            </button>
+            <div class="ph-id">
+              <div class="ph-name-row">
+                <h2 id="ptName">Party Name</h2>
+                <span id="ptRelChip" class="ph-rel-chip">Customer</span>
+              </div>
+              <div id="ptMetaLine" class="ph-meta"></div>
+            </div>
+            <button id="ptEditBtn" type="button" class="ph-icon-btn" aria-label="Edit Party">
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-edit"/></svg>
+            </button>
+          </div>
+
+          <div class="ph-balance-row">
+            <div>
+              <small id="ptBalLabel">Net Balance</small>
+              <div id="ptBalVal" class="ph-bal-val maskable">&#8377;0</div>
+              <div id="ptAgeChip" class="ph-age-chip" hidden></div>
+            </div>
+            <div class="ph-totals-mini">
+              <div><small data-i18n="lblTotalGave">Total Gave</small><strong id="ptSumGave" class="maskable">&#8377;0</strong></div>
+              <div><small data-i18n="lblTotalGot">Total Got</small><strong id="ptSumGot" class="maskable">&#8377;0</strong></div>
+            </div>
+          </div>
+
+          <div class="ph-action-strip">
+            <button id="ptCallBtn" type="button" class="ph-act-btn">
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-phone"/></svg>
+              <span data-i18n="actCall">Call</span>
+            </button>
+            <button id="ptWaBtn" type="button" class="ph-act-btn">
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-msg"/></svg>
+              <span data-i18n="actRemind">Remind</span>
+            </button>
+            <button id="ptSettleBtn" type="button" class="ph-act-btn">
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-check-circle"/></svg>
+              <span data-i18n="actSettle">Settle</span>
+            </button>
+            <button id="ptStatementBtn" type="button" class="ph-act-btn">
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-print"/></svg>
+              <span data-i18n="actStatement">Statement</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Party Transaction Filters -->
+        <div class="tx-filter-bar">
+          <div class="pill-scroll" id="ptFilterPills">
+            <button type="button" class="chip active" data-pt-filter="all" data-i18n="fltAll">All</button>
+            <button type="button" class="chip" data-pt-filter="gave" data-i18n="fltGave">Gave</button>
+            <button type="button" class="chip" data-pt-filter="got" data-i18n="fltGot">Got</button>
+            <button type="button" class="chip" data-pt-filter="items" data-i18n="fltItems">Itemized Bills</button>
+            <button type="button" class="chip" data-pt-filter="photo" data-i18n="fltPhoto">With Photo</button>
+          </div>
+        </div>
+
+        <div id="ptTxList" class="tx-timeline"></div>
+      </section>
+
+      <!-- ==================== VIEW 3: DAYBOOK / ALL TRANSACTIONS ==================== -->
+      <section id="view-ledger" class="view">
+        <div class="view-head">
+          <div>
+            <h2 data-i18n="ledgerTitle">Daybook &amp; All Entries</h2>
+            <p data-i18n="ledgerSub">Every single cash, UPI, bank &amp; itemized bill across all parties.</p>
+          </div>
+          <button id="lbExportCsvBtn" type="button" class="btn btn-sm">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-download"/></svg> CSV
+          </button>
+        </div>
+
+        <div class="card card-pad-sm">
+          <div class="daybook-filters">
+            <div class="month-nav">
+              <button id="lbPrevMoBtn" type="button" class="icon-btn sm" aria-label="Previous month"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-left"/></svg></button>
+              <span id="lbMonthLabel">January 2027</span>
+              <button id="lbNextMoBtn" type="button" class="icon-btn sm" aria-label="Next month"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-right"/></svg></button>
+            </div>
+            <input id="lbSearch" type="search" class="inp-sm" placeholder="Filter party, item or mode..." aria-label="Filter daybook" />
+            <div class="seg-mini" id="lbDirSeg">
+              <button type="button" class="active" data-lb-dir="all" data-i18n="fltAll">All</button>
+              <button type="button" data-lb-dir="gave" data-i18n="fltGave">Gave</button>
+              <button type="button" data-lb-dir="got" data-i18n="fltGot">Got</button>
+            </div>
+          </div>
+
+          <div class="daybook-summary">
+            <div><small data-i18n="lblMonthGave">Total Gave</small><strong id="lbSumGave" class="txt-gave maskable">&#8377;0</strong></div>
+            <div><small data-i18n="lblMonthGot">Total Got</small><strong id="lbSumGot" class="txt-got maskable">&#8377;0</strong></div>
+            <div><small data-i18n="lblEntries">Entries</small><strong id="lbCount">0</strong></div>
+          </div>
+        </div>
+
+        <div id="lbTxList" class="tx-timeline"></div>
+      </section>
+
+      <!-- ==================== VIEW 4: ANALYTICS & INSIGHTS ==================== -->
+      <section id="view-insights" class="view">
+        <div class="view-head">
+          <div>
+            <h2 data-i18n="anTitle">Insights &amp; Due Tracker</h2>
+            <p data-i18n="anSub">Cash flow trends, relation breakdown, overdue alerts &amp; interest calculator.</p>
+          </div>
+        </div>
+
+        <!-- 6-Month Cash Flow SVG Chart -->
+        <div class="card">
+          <div class="card-head">
+            <h3><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-chart"/></svg> <span data-i18n="anChartTitle">6-Month Flow (Gave vs Got)</span></h3>
+            <div class="chart-legend">
+              <span><i style="background:var(--gave);"></i> <span data-i18n="fltGave">Gave</span></span>
+              <span><i style="background:var(--got);"></i> <span data-i18n="fltGot">Got</span></span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="anFlowChart" class="flow-chart"></div>
+          </div>
+        </div>
+
+        <div class="grid-2-desk">
+          <!-- Relation Breakdown -->
+          <div class="card">
+            <div class="card-head">
+              <h3><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-users"/></svg> <span data-i18n="anRelTitle">Balance by Relation</span></h3>
+            </div>
+            <div class="card-body" id="anRelBreakdown"></div>
+          </div>
+
+          <!-- Due & Overdue Alerts -->
+          <div class="card">
+            <div class="card-head">
+              <h3><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-clock"/></svg> <span data-i18n="anDueTitle">Upcoming &amp; Overdue Dues</span></h3>
+            </div>
+            <div class="card-body" id="anDueList"></div>
+          </div>
+        </div>
+
+        <!-- Top Pending Leaderboards -->
+        <div class="grid-2-desk">
+          <div class="card">
+            <div class="card-head">
+              <h3 class="txt-gave"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-arrow-up-r"/></svg> <span data-i18n="anTopGet">Top To Receive</span></h3>
+            </div>
+            <div id="anTopGetList" class="mini-rank-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3 class="txt-got"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-arrow-dn-l"/></svg> <span data-i18n="anTopGive">Top To Pay</span></h3>
+            </div>
+            <div id="anTopGiveList" class="mini-rank-list"></div>
+          </div>
+        </div>
+
+        <!-- Built-in Interest / Byaj Calculator -->
+        <div class="card">
+          <div class="card-head">
+            <h3><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-calc"/></svg> <span data-i18n="anCalcTitle">Quick Interest (Byaj) Helper</span></h3>
+          </div>
+          <div class="card-body">
+            <div class="grid-3">
+              <div class="field">
+                <label for="calcAmt" data-i18n="lblPrincipal">Principal (&#8377;)</label>
+                <input id="calcAmt" type="number" min="0" step="any" placeholder="10000" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="calcRate" data-i18n="lblRate">Rate (% / Month)</label>
+                <input id="calcRate" type="number" min="0" step="any" placeholder="2" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="calcMonths" data-i18n="lblMonths">Months</label>
+                <input id="calcMonths" type="number" min="0" step="any" placeholder="6" inputmode="decimal" />
+              </div>
+            </div>
+            <div id="calcResult" class="calc-result-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: SETTINGS & SECURITY ==================== -->
+      <section id="view-settings" class="view">
+        <div class="view-head">
+          <div>
+            <h2 data-i18n="setTitle">Settings, Security &amp; Vault</h2>
+            <p data-i18n="setSub">Business details, App Lock password, auto-capitalization, language &amp; backups.</p>
+          </div>
+        </div>
+
+        <!-- Business / Sender Profile -->
+        <div class="card">
+          <div class="card-head">
+            <h3><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-building"/></svg> <span data-i18n="secBiz">Business / Personal Header</span></h3>
+          </div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="field">
+                <label for="bizName" data-i18n="lblBizName">Shop / Business / Your Name</label>
+                <input id="bizName" type="text" class="title-cap" maxlength="60" placeholder="e.g. Ansari Traders" />
+              </div>
+              <div class="field">
+                <label for="bizPhone" data-i18n="lblBizPhone">Mobile / WhatsApp</label>
+                <input id="bizPhone" type="tel" maxlength="15" placeholder="10-digit number" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="bizUpi" data-i18n="lblBizUpi">UPI ID (For Payment Slips)</label>
+                <input id="bizUpi" type="text" maxlength="60" placeholder="e.g. sahil@okaxis" />
+              </div>
+              <div class="field">
+                <label for="bizGst" data-i18n="lblBizGst">GSTIN / Reg No. (Optional)</label>
+                <input id="bizGst" type="text" maxlength="20" placeholder="Optional" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="bizAddress" data-i18n="lblBizAddr">Address (Optional)</label>
+              <input id="bizAddress" type="text" class="title-cap" maxlength="100" placeholder="Shop address / city" />
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button id="uploadQrBtn" type="button" class="btn btn-sm">
+                  <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-camera"/></svg>
+                  <span data-i18n="btnUploadQr">Upload UPI QR</span>
+                </button>
+                <button id="clearQrBtn" type="button" class="btn btn-danger btn-sm" style="display:none;" data-i18n="btnRemove">Remove</button>
+                <input id="qrFileInput" type="file" accept="image/*" style="display:none;" />
+                <img id="qrPreviewThumb" alt="Saved UPI QR" class="qr-mini-preview" style="display:none;" />
+              </div>
+              <button id="saveBizBtn" type="button" class="btn btn-primary btn-sm" data-i18n="btnSaveBiz">Save Profile</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preferences (Title Case + Language + Theme) -->
+        <div class="card">
+          <div class="card-head">
+            <h3><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-spark"/></svg> <span data-i18n="secPref">Smart Preferences</span></h3>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong data-i18n="prefCapTitle">Auto-Capitalize Every Word</strong>
+              <small data-i18n="prefCapSub">Automatically capitalizes the first letter of each word when typing or speaking (e.g. "raju dost" &rarr; "Raju Dost").</small>
+            </div>
+            <label class="switch">
+              <input id="autoCapToggle" type="checkbox" checked />
+              <span></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong data-i18n="prefLangTitle">App &amp; Slip Language</strong>
+              <small data-i18n="prefLangSub">UI, Voice mic &amp; WhatsApp slips follow this language while keeping your typed entries safe.</small>
+            </div>
+            <select id="prefLangSelect" class="sort-select">
+              <option value="en">English (EN)</option>
+              <option value="hi">हिंदी (Hindi)</option>
+              <option value="hinglish">Hinglish</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Password / App Lock Vault -->
+        <div class="card">
+          <div class="card-head">
+            <h3><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-shield"/></svg> <span data-i18n="secSecurity">Password &amp; App Lock</span></h3>
+            <span id="lockStatusBadge" class="status-pill off">OFF</span>
+          </div>
+          <div class="card-body">
+            <p class="muted-note" data-i18n="secLockDesc">Protect your private Khata with a hashed password or PIN stored locally on this device (never uploaded anywhere).</p>
+            <div class="lock-action-row">
+              <button id="openSetPassBtn" type="button" class="btn btn-primary btn-sm">
+                <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-lock"/></svg>
+                <span id="setPassBtnLabel" data-i18n="btnSetPass">Enable Password Lock</span>
+              </button>
+              <button id="disablePassBtn" type="button" class="btn btn-danger btn-sm" style="display:none;" data-i18n="btnDisablePass">Turn Off Lock</button>
+              <select id="autoLockSelect" class="sort-select" style="display:none;" aria-label="Auto lock timer">
+                <option value="open">Lock on reopen</option>
+                <option value="2">Auto-lock: 2 min</option>
+                <option value="10">Auto-lock: 10 min</option>
+                <option value="0">Manual only</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Backup, Restore, Export & Demo -->
+        <div class="card">
+          <div class="card-head">
+            <h3><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-download"/></svg> <span data-i18n="secData">Data &amp; Backup</span></h3>
+          </div>
+          <div class="menu-list">
+            <button id="setBackupJsonBtn" type="button" class="menu-row">
+              <span class="menu-left"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-download"/></svg> <span data-i18n="btnBackupJson">Download Full Backup (JSON)</span></span>
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+            </button>
+            <button id="setRestoreJsonBtn" type="button" class="menu-row">
+              <span class="menu-left"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-upload"/></svg> <span data-i18n="btnRestoreJson">Restore Backup (JSON)</span></span>
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+            </button>
+            <button id="setExportCsvBtn" type="button" class="menu-row">
+              <span class="menu-left"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-receipt"/></svg> <span data-i18n="btnExportCsv">Export All Entries (CSV / Excel)</span></span>
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+            </button>
+            <button id="setLoadDemoBtn" type="button" class="menu-row">
+              <span class="menu-left"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-bolt"/></svg> <span data-i18n="btnLoadDemo">Load Sample Khata Data</span></span>
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+            </button>
+            <button id="setShareBtn" type="button" class="menu-row">
+              <span class="menu-left"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-share"/></svg> <span data-i18n="btnShareApp">Share HisaabOS</span></span>
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+            </button>
+            <button id="setResetAllBtn" type="button" class="menu-row danger">
+              <span class="menu-left"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg> <span data-i18n="btnResetAll">Reset / Delete All Data</span></span>
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+            </button>
+          </div>
+          <input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none;" />
+        </div>
+
+        <!-- Privacy & Disclaimer -->
+        <div class="card">
+          <div class="card-head">
+            <h3><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-grid"/></svg> <span data-i18n="secAbout">About &amp; Ecosystem</span></h3>
+          </div>
+          <details class="info-acc" open>
+            <summary data-i18n="accPrivacyTitle">Privacy &amp; Important Note</summary>
+            <ul>
+              <li data-i18n="accP1">All accounts, itemized bills, photos, passwords (SHA-256 salted hash) &amp; signatures stay strictly inside your device browser storage.</li>
+              <li data-i18n="accP2">Download a JSON backup regularly before clearing Chrome site data or changing phones.</li>
+              <li data-i18n="accP3">Voice recognition depends on browser support (Chrome/Edge online); Smart Text typing works offline too.</li>
+              <li><strong>HisaabOS</strong> by <strong>Sahil Ansari (RebWell Co.)</strong> &bull; <a href="https://sahilansari-ui.github.io/" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700;">Reb ToolBox Hub</a> &bull; <a href="https://t.me/rebtoolbox_in" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700;">@rebtoolbox_in</a></li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FLOATING ACTION BUTTON (Mobile) -->
+    <button id="fabAddBtn" type="button" class="fab" aria-label="New Entry">
+      <svg class="ico lg" viewBox="0 0 24 24"><use href="#i-plus"/></svg>
+    </button>
+
+    <!-- STICKY DOCK INSIDE PARTY VIEW -->
+    <div class="party-dock" aria-label="Quick party actions">
+      <div class="party-dock-inner">
+        <button id="dockGaveBtn" type="button" class="btn btn-gave btn-block">
+          <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-arrow-up-r"/></svg>
+          <span data-i18n="btnGave">You Gave</span>
+        </button>
+        <button id="dockGotBtn" type="button" class="btn btn-got btn-block">
+          <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-arrow-dn-l"/></svg>
+          <span data-i18n="btnGot">You Got</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== MODAL 1: ADD / EDIT PARTY ==================== -->
+  <div id="partyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="partyModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="partyModalTitle"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-users"/></svg> <span id="partyModalTitleTxt">Add New Party</span></h3>
+        <button type="button" class="icon-btn sm" data-close-modal="partyModal" aria-label="Close"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+      </div>
+      <form id="partyForm" novalidate>
+        <div class="modal-body">
+          <input id="pmEditId" type="hidden" value="" />
+          <div class="field">
+            <label for="pmName" data-i18n="lblPartyName">Full Name *</label>
+            <input id="pmName" type="text" class="title-cap" required maxlength="60" placeholder="e.g. Raju Sharma" />
+          </div>
+
+          <div class="field">
+            <label data-i18n="lblRelation">Who Is This? (Relation) *</label>
+            <div id="pmRelChoices" class="rel-choice-grid"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="pmPhone" data-i18n="lblPhone">WhatsApp / Phone</label>
+              <input id="pmPhone" type="tel" maxlength="15" placeholder="10-digit mobile" />
+            </div>
+            <div class="field">
+              <label for="pmLimit" data-i18n="lblCreditLimit">Credit Limit (&#8377;)</label>
+              <input id="pmLimit" type="number" min="0" step="any" placeholder="Optional" inputmode="decimal" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pmAddress" data-i18n="lblAddress">Shop / Area / Note</label>
+            <input id="pmAddress" type="text" class="title-cap" maxlength="90" placeholder="e.g. Gandhi Road, Wholesale Shop" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="pmDeleteBtn" type="button" class="btn btn-danger btn-sm" style="margin-right:auto;display:none;">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg> <span data-i18n="btnDelete">Delete</span>
+          </button>
+          <button type="button" class="btn btn-sm" data-close-modal="partyModal" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="btnSaveParty">Save Party</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD / EDIT TRANSACTION (QUICK + ITEMIZED BILL) ==================== -->
+  <div id="txModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <div class="modal-box tx-box">
+      <div class="modal-head">
+        <h3 id="txModalTitle"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-receipt"/></svg> <span id="txModalTitleTxt">New Entry</span></h3>
+        <button type="button" class="icon-btn sm" data-close-modal="txModal" aria-label="Close"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+      </div>
+      <form id="txForm" novalidate>
+        <div class="modal-body">
+          <input id="tmEditId" type="hidden" value="" />
+
+          <!-- Direction Toggle -->
+          <div class="dir-toggle" role="group" aria-label="Transaction direction">
+            <button id="tmDirGaveBtn" type="button" class="dir-btn gave active" data-dir="gave">
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-arrow-up-r"/></svg>
+              <span data-i18n="dirGaveFull">I Gave (To Receive)</span>
+            </button>
+            <button id="tmDirGotBtn" type="button" class="dir-btn got" data-dir="got">
+              <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-arrow-dn-l"/></svg>
+              <span data-i18n="dirGotFull">I Got (To Pay / Recd)</span>
+            </button>
+          </div>
+
+          <!-- Party selector + inline quick new party -->
+          <div class="field">
+            <label for="tmPartySelect" data-i18n="lblParty">Party / Contact *</label>
+            <div style="display:flex;gap:7px;">
+              <select id="tmPartySelect" style="flex:1;"></select>
+              <button id="tmQuickNewPartyBtn" type="button" class="btn btn-soft btn-sm" title="Add new party">+ New</button>
+            </div>
+          </div>
+
+          <!-- Entry Mode Switch: Quick Amount vs Itemized Bill -->
+          <div class="seg-mini wide" role="tablist">
+            <button id="tmModeQuickBtn" type="button" class="active" data-i18n="modeQuick">Quick Amount</button>
+            <button id="tmModeItemsBtn" type="button" data-i18n="modeItems">Itemized Bill (Samaan)</button>
+          </div>
+
+          <!-- Quick Amount Input -->
+          <div id="tmQuickWrap">
+            <div class="field">
+              <label for="tmAmount" data-i18n="lblAmount">Amount (&#8377;) *</label>
+              <div class="amount-hero-inp">
+                <span>&#8377;</span>
+                <input id="tmAmount" type="number" min="0" step="any" placeholder="0" inputmode="decimal" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Itemized Bill Builder -->
+          <div id="tmItemsWrap" hidden>
+            <div class="items-head-row">
+              <strong data-i18n="lblItemsList">Items / Samaan List</strong>
+              <button id="tmAddItemRowBtn" type="button" class="btn btn-soft btn-sm">+ Add Item</button>
+            </div>
+            <div id="tmItemRows" class="item-rows-list"></div>
+            <datalist id="savedItemsDatalist"></datalist>
+
+            <div class="grid-3" style="margin-top:8px;">
+              <div class="field">
+                <label for="tmDiscount" data-i18n="lblDiscount">Discount (&#8377;)</label>
+                <input id="tmDiscount" type="number" min="0" step="any" placeholder="0" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="tmTaxPct" data-i18n="lblGst">GST / Tax (%)</label>
+                <input id="tmTaxPct" type="number" min="0" max="100" step="any" placeholder="0" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="tmPaidNow" id="tmPaidNowLabel">Paid Now (&#8377;)</label>
+                <input id="tmPaidNow" type="number" min="0" step="any" placeholder="0" inputmode="decimal" />
+              </div>
+            </div>
+            <div id="tmBillTotalBox" class="bill-total-box"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="tmDate" data-i18n="lblDate">Date *</label>
+              <input id="tmDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="tmMode" data-i18n="lblMode">Payment Mode</label>
+              <select id="tmMode">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI / Online</option>
+                <option value="Bank">Bank Transfer</option>
+                <option value="Credit">Udhaar / Credit</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="tmDueDate" data-i18n="lblDueDate">Due / Return Date</label>
+              <input id="tmDueDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="tmPhotoBtn" data-i18n="lblBillPhoto">Bill / Slip Photo</label>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button id="tmPhotoBtn" type="button" class="btn btn-sm" style="flex:1;">
+                  <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-camera"/></svg> <span id="tmPhotoLbl">Attach</span>
+                </button>
+                <button id="tmPhotoClearBtn" type="button" class="icon-btn sm" style="display:none;color:var(--got);" aria-label="Remove photo"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+                <input id="tmPhotoInput" type="file" accept="image/*" style="display:none;" />
+              </div>
+            </div>
+          </div>
+          <img id="tmPhotoPreview" class="photo-preview-img" alt="Bill attachment preview" style="display:none;" />
+
+          <div class="field">
+            <label for="tmNote" data-i18n="lblNote">Details / Remark (Auto Title-Case)</label>
+            <div style="display:flex;gap:7px;">
+              <input id="tmNote" type="text" class="title-cap" maxlength="160" placeholder="e.g. Monthly Ration / Advance For Bike Repair" style="flex:1;" />
+              <button id="tmNoteMicBtn" type="button" class="icon-btn" title="Speak remark" aria-label="Speak remark">
+                <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-mic"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button id="tmDeleteBtn" type="button" class="btn btn-danger btn-sm" style="margin-right:auto;display:none;">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg> <span data-i18n="btnDelete">Delete</span>
+          </button>
+          <button type="button" class="btn btn-sm" data-close-modal="txModal" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="btnSaveEntry">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: PRINTABLE A4 STATEMENT & RECEIPT ==================== -->
+  <div id="statementModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stmtModalTitle">
+    <div class="modal-box wide-box">
+      <div class="modal-head">
+        <h3 id="stmtModalTitle"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-print"/></svg> <span data-i18n="stmtTitle">Account Statement</span></h3>
+        <button type="button" class="icon-btn sm" data-close-modal="statementModal" aria-label="Close"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="stmt-wrap">
+        <div id="statementSheet" class="stmt-sheet"></div>
+      </div>
+      <div class="modal-foot">
+        <div class="stmt-actions">
+          <button id="stmtWaBtn" type="button" class="btn btn-wa btn-sm">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-msg"/></svg> WhatsApp
+          </button>
+          <button id="stmtCopyBtn" type="button" class="btn btn-sm">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-copy"/></svg> Copy
+          </button>
+          <button id="stmtPrintBtn" type="button" class="btn btn-primary btn-sm">
+            <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-print"/></svg> Print / PDF A4
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: SET / CHANGE PASSWORD ==================== -->
+  <div id="passwordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="passModalTitle">
+    <div class="modal-box" style="max-width:410px;">
+      <div class="modal-head">
+        <h3 id="passModalTitle"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-lock"/></svg> <span id="passModalTitleTxt">Set Password Lock</span></h3>
+        <button type="button" class="icon-btn sm" data-close-modal="passwordModal" aria-label="Close"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+      </div>
+      <form id="passwordForm" autocomplete="off">
+        <div class="modal-body">
+          <div id="pmOldPassWrap" class="field" style="display:none;">
+            <label for="oldPassInput" data-i18n="lblOldPass">Current Password / PIN *</label>
+            <input id="oldPassInput" type="password" placeholder="Enter current password" />
+          </div>
+          <div class="field">
+            <label for="newPassInput" data-i18n="lblNewPass">New Password / PIN (min 4 chars) *</label>
+            <input id="newPassInput" type="password" minlength="4" maxlength="32" placeholder="e.g. 2580 or MyKhata@1" />
+          </div>
+          <div class="field">
+            <label for="confirmPassInput" data-i18n="lblConfirmPass">Confirm Password / PIN *</label>
+            <input id="confirmPassInput" type="password" minlength="4" maxlength="32" placeholder="Re-enter password" />
+          </div>
+          <div class="field">
+            <label for="passHintInput" data-i18n="lblPassHint">Memory Hint (Optional)</label>
+            <input id="passHintInput" type="text" class="title-cap" maxlength="60" placeholder="e.g. Birth Year + Initials" />
+          </div>
+          <p class="muted-note" data-i18n="passWarnNote">Stored as a salted SHA-256 hash on your device. If forgotten, only your hint can help recover access.</p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-sm" data-close-modal="passwordModal" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="btnSavePass">Save Lock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: SIGNATURE PAD ==================== -->
+  <div id="signModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="signModalTitle">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 id="signModalTitle"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-pen"/></svg> <span id="signModalTitleTxt">Signature</span></h3>
+        <button type="button" class="icon-btn sm" data-close-modal="signModal" aria-label="Close"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-note">Draw with finger or mouse. Leave empty if you prefer signing on the printed A4 copy.</p>
+        <div class="sign-canvas-wrap">
+          <canvas id="signCanvas" width="400" height="180"></canvas>
+          <div class="sign-baseline"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <button id="signClearPadBtn" type="button" class="btn btn-sm">Clear Pad</button>
+          <button id="signRemoveBtn" type="button" class="btn btn-danger btn-sm" style="display:none;">Remove Sign</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-sm" data-close-modal="signModal">Cancel</button>
+        <button id="signSaveBtn" type="button" class="btn btn-primary btn-sm">Save Sign</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: PHOTO VIEWER ==================== -->
+  <div id="photoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Bill Photo Viewer">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-head">
+        <h3><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-camera"/></svg> <span>Bill / Slip Attachment</span></h3>
+        <button type="button" class="icon-btn sm" data-close-modal="photoModal" aria-label="Close"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body" style="align-items:center;">
+        <img id="photoViewerImg" alt="Attached bill photo" style="max-width:100%;max-height:70vh;border-radius:12px;border:1px solid var(--line);" />
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js?v=1"></script>
+</body>
+</html>
