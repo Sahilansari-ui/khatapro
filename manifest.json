@@ -1,0 +1,19 @@
+{
+  "name": "HisaabOS — Smart Khata & Ledger",
+  "short_name": "HisaabOS",
+  "description": "Smart voice-enabled Khata, itemized bills, party relations, WhatsApp reminders, A4 statements & app lock — 100% private on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1020",
+  "theme_color": "#3730a3",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='55%25' stop-color='%233730a3'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='120' fill='url(%23g)'/%3E%3Cpath d='M156 142h52v90h96v-90h52v228h-52v-92h-96v92h-52z' fill='%23ffffff'/%3E%3Ccircle cx='376' cy='136' r='28' fill='%2334d399'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
