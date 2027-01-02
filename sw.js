@@ -1,11 +1,11 @@
-/* HisaabOS Service Worker — Network-First Core Strategy (v1) */
-const CACHE_NAME = "hisaabos-v1";
+/* HisaabOS Service Worker — Network-First Core Strategy (v2) */
+const CACHE_NAME = "hisaabos-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=1",
-  "./app.js?v=1",
-  "./manifest.json?v=1"
+  "./style.css?v=2",
+  "./app.js?v=2",
+  "./manifest.json?v=2"
 ];
 
 self.addEventListener("install", (event) => {
@@ -30,7 +30,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first so fresh HTML/CSS/JS always arrive cleanly; fallback to cache offline
   event.respondWith(
     fetch(req)
       .then((res) => {
