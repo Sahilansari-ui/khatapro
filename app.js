@@ -1,5 +1,5 @@
 /* =====================================================================
-   HisaabOS v1 — Smart Khata, Voice Entry, Itemized Ledger & App Lock
+   HisaabOS v2 — Smart Khata, Inline Quick Party, Scroll-Safe Modal, UPPERCASE Units
    Pure Vanilla JS • Zero External Dependencies • 100% Client-Side Private
    ===================================================================== */
 (function () {
@@ -20,7 +20,7 @@
     { id: "other",      color: "#475569", en: "Other",         hi: "अन्य / किराया",   hinglish: "Other / Rent" }
   ];
 
-  const UNITS = ["pc", "kg", "g", "L", "ml", "box", "pack", "dozen", "bag", "set", "m"];
+  const UNITS = ["PC", "KG", "G", "ML", "L", "PKT", "BOX", "DOZEN", "BAG", "SET", "MTR", "BTL"];
 
   const ACRONYMS = new Set([
     "UPI", "GST", "GSTIN", "EMI", "PDF", "ATM", "MRP", "COD", "SMS",
@@ -44,7 +44,7 @@
       metricGive: "To Pay (Dena)",
       smartTitle: "Smart Voice / Text Entry",
       smartParse: "Parse",
-      smartPh: "e.g. Raju dost ko 500 udhaar diya • Gupta se 2 kg cheeni 90 ki liya",
+      smartPh: "e.g. Raju ko 500 diya • 2 PKT biscuit 40",
       viewAll: "View",
       sortRecent: "Recent",
       sortHigh: "Highest Due",
@@ -124,6 +124,9 @@
       dirGaveFull: "I Gave (To Receive)",
       dirGotFull: "I Got (To Pay / Recd)",
       lblParty: "Party / Contact *",
+      quickPartyTitle: "No party yet — add directly here:",
+      quickPartyBtn: "Add & Select",
+      quickPartyMore: "Full Form (Phone/Limit)",
       modeQuick: "Quick Amount",
       modeItems: "Itemized Bill (Samaan)",
       lblAmount: "Amount (₹) *",
@@ -175,7 +178,7 @@
       metricGive: "देना है (बाकी)",
       smartTitle: "बोलकर या लिखकर स्मार्ट एंट्री",
       smartParse: "समझें",
-      smartPh: "जैसे: राजू दोस्त को 500 उधार दिया • गुप्ता से 2 kg चीनी 90 की लिया",
+      smartPh: "जैसे: राजू को 500 दिया • 2 PKT बिस्किट 40",
       viewAll: "देखें",
       sortRecent: "हाल ही का",
       sortHigh: "ज़्यादा बाकी",
@@ -255,6 +258,9 @@
       dirGaveFull: "मैंने दिया (लेना है)",
       dirGotFull: "मैंने लिया (देना है / मिला)",
       lblParty: "पार्टी / संपर्क चुनें *",
+      quickPartyTitle: "अभी कोई पार्टी नहीं है — यहीं जोड़ें:",
+      quickPartyBtn: "जोड़ें और चुनें",
+      quickPartyMore: "पूरा फॉर्म (फोन/लिमिट)",
       modeQuick: "सीधी रकम",
       modeItems: "सामान-वार बिल",
       lblAmount: "रकम (₹) *",
@@ -306,7 +312,7 @@
       metricGive: "Dena Hai (Baaki)",
       smartTitle: "Bolkar Ya Likhkar Smart Entry",
       smartParse: "Parse",
-      smartPh: "e.g. Raju dost ko 500 udhaar diya • Gupta se 2 kg cheeni 90 ki liya",
+      smartPh: "e.g. Raju ko 500 diya • 2 PKT biscuit 40",
       viewAll: "Dekho",
       sortRecent: "Recent",
       sortHigh: "Zyada Baaki",
@@ -386,6 +392,9 @@
       dirGaveFull: "Maine Diya (Lena Hai)",
       dirGotFull: "Maine Liya (Dena / Mila)",
       lblParty: "Party / Contact Chuno *",
+      quickPartyTitle: "Abhi koi party nahi — yahin seedha jodo:",
+      quickPartyBtn: "Add & Select",
+      quickPartyMore: "Full Form (Phone/Limit)",
       modeQuick: "Direct Amount",
       modeItems: "Itemized Bill (Samaan)",
       lblAmount: "Amount (₹) *",
@@ -702,7 +711,7 @@
       settings: { autoCap: true, lock: { enabled: false, salt: "", hash: "", hint: "", autoLockMin: "open" } },
       parties: [],
       transactions: [],
-      itemCatalog: {}, // { "Cheeni": { rate: 45, unit: "kg" } }
+      itemCatalog: {}, // { "Cheeni": { rate: 45, unit: "KG" } }
       partySigns: {}   // { partyId: dataUrl }
     };
   }
@@ -752,7 +761,7 @@
         items: Array.isArray(t.items) ? t.items.map((it) => ({
           name: String(it.name || ""),
           qty: Math.max(0, round2(it.qty || 1)),
-          unit: String(it.unit || "pc"),
+          unit: normUnit(it.unit || "PC"),
           rate: Math.max(0, round2(it.rate || 0)),
           total: round2(it.total !== undefined ? it.total : (it.qty || 1) * (it.rate || 0))
         })) : [],
@@ -761,7 +770,16 @@
         photo: safeImgDataUrl(t.photo),
         createdAt: Number(t.createdAt) || Date.now()
       })).filter((t) => t.partyId && t.amount > 0) : def.transactions,
-      itemCatalog: (p && p.itemCatalog && typeof p.itemCatalog === "object") ? p.itemCatalog : {},
+      itemCatalog: (() => {
+        const out = {};
+        if (p && p.itemCatalog && typeof p.itemCatalog === "object") {
+          Object.keys(p.itemCatalog).forEach((k) => {
+            const v = p.itemCatalog[k] || {};
+            out[k] = { rate: round2(v.rate || 0), unit: normUnit(v.unit || "PC") };
+          });
+        }
+        return out;
+      })(),
       partySigns: (() => {
         const out = {};
         if (p && p.partySigns && typeof p.partySigns === "object") {
@@ -867,7 +885,7 @@
     items.forEach((it) => {
       const nm = toTitleCaseSmart(it.name);
       if (!nm) return;
-      state.itemCatalog[nm] = { rate: round2(it.rate || 0), unit: it.unit || "pc" };
+      state.itemCatalog[nm] = { rate: round2(it.rate || 0), unit: normUnit(it.unit || "PC") };
     });
   }
 
@@ -961,10 +979,10 @@
     const parsedItems = [];
     itemChunks.forEach((chunk) => {
       // Pattern A: "2 kg cheeni 90" or "2 kg sugar 90 ki"
-      const mA = chunk.match(/(\d+(?:\.\d+)?)\s*(kg|g|l|ltr|litre|ml|pc|pcs|box|pack|dozen|bag|set|m|किलो|लीटर|पीस)?\s+([^\d]+?)\s+(\d+(?:\.\d+)?)(?:\s*(?:ka|ki|ke|का|की|के))?$/i);
+      const mA = chunk.match(/(\d+(?:\.\d+)?)\s*(kg|kgs|kilo|g|gm|gms|gram|l|ltr|litre|liter|ml|pc|pcs|piece|pkt|pkts|pack|packet|box|dozen|dzn|bag|set|m|mtr|meter|btl|bottle|किलो|ग्राम|लीटर|मिली|पीस|पैकेट|पाकेट|दर्जन|मीटर|बोतल|बोरा)?\s+([^\d]+?)\s+(\d+(?:\.\d+)?)(?:\s*(?:ka|ki|ke|का|की|के))?$/i);
       if (mA) {
         const qty = round2(parseFloat(mA[1]));
-        const uRaw = (mA[2] || "pc").toLowerCase();
+        const uRaw = (mA[2] || "PC").toLowerCase();
         const unit = normUnit(uRaw);
         const nm = toTitleCaseSmart(mA[3].replace(/(?:^|\s)(ka|ki|ke|for|of|का|की|के)(?=\s|$)/gi, " ").trim());
         const total = round2(parseFloat(mA[4]));
@@ -979,7 +997,7 @@
         const nm = toTitleCaseSmart(mB[1].replace(/(?:^|\s)(ka|ki|ke|for|of|का|की|के)(?=\s|$)/gi, " ").trim());
         const total = round2(parseFloat(mB[2]));
         if (nm && nm.length >= 2 && total > 0 && !/^(rs|inr|rp)$/i.test(nm)) {
-          parsedItems.push({ name: nm, qty: 1, unit: "pc", rate: total, total });
+          parsedItems.push({ name: nm, qty: 1, unit: "PC", rate: total, total });
           return;
         }
       }
@@ -988,8 +1006,8 @@
       if (mC) {
         const total = round2(parseFloat(mC[1]));
         const nm = toTitleCaseSmart(mC[2].replace(/(?:^|\s)(ka|ki|ke|for|of|का|की|के)(?=\s|$)/gi, " ").trim());
-        if (nm && nm.length >= 2 && total > 0 && !/^(rs|inr|rp|kg|g|l|ml|pc|pcs)$/i.test(nm)) {
-          parsedItems.push({ name: nm, qty: 1, unit: "pc", rate: total, total });
+        if (nm && nm.length >= 2 && total > 0 && !/^(rs|inr|rp|kg|g|gm|l|ltr|ml|pc|pcs|pkt|pack|mtr|btl)$/i.test(nm)) {
+          parsedItems.push({ name: nm, qty: 1, unit: "PC", rate: total, total });
         }
       }
     });
@@ -997,7 +1015,7 @@
     // 7. Total Amount extraction
     let amount = 0;
     let items = [];
-    if (parsedItems.length >= 2 || (parsedItems.length === 1 && /kg|g|l|ltr|ml|box|pack|dozen|bag|set|किलो|लीटर/i.test(afterParty))) {
+    if (parsedItems.length >= 2 || (parsedItems.length === 1 && /kg|kilo|gm|gram|ltr|litre|liter|ml|pkt|pack|packet|box|dozen|dzn|bag|set|mtr|meter|btl|bottle|किलो|ग्राम|लीटर|मिली|पैकेट|पाकेट|दर्जन|मीटर|बोतल/i.test(afterParty))) {
       items = parsedItems;
       amount = round2(items.reduce((s, x) => s + x.total, 0));
     } else {
@@ -1019,7 +1037,7 @@
       else {
         note = afterParty
           .replace(/\d+(?:,\d{3})*(?:\.\d+)?/g, "")
-          .replace(/\b(rs\.?|rupaye|rupees|rupee|inr|ka|ki|ke|ko|se|diya|diye|liya|liye|mila|mile|bheja|bheje|gave|paid|got|received|kal|aaj|parso|today|yesterday|रुपये|रुपए|का|की|के|को|से|दिया|लिए|लिया|मिला|आज|कल)\b/gi, " ")
+          .replace(/(?:^|\s)(rs\.?|rupaye|rupees|rupee|inr|ka|ki|ke|ko|se|diya|diye|liya|liye|mila|mile|bheja|bheje|gave|paid|got|received|kal|aaj|parso|today|yesterday|रुपये|रुपए|का|की|के|को|से|दिया|लिए|लिया|मिला|आज|कल)(?=\s|$)/gi, " ")
           .replace(/\s+/g, " ")
           .trim();
         note = toTitleCaseSmart(note);
@@ -1044,11 +1062,22 @@
   }
 
   function normUnit(u) {
-    if (["ltr", "litre", "लीटर", "l"].includes(u)) return "L";
-    if (["pcs", "पीस", "pc"].includes(u)) return "pc";
-    if (["किलो", "kg"].includes(u)) return "kg";
-    if (UNITS.includes(u)) return u;
-    return "pc";
+    const raw = String(u || "").trim().toLowerCase();
+    if (!raw) return "PC";
+    if (["pc", "pcs", "piece", "pieces", "पीस", "नग"].includes(raw)) return "PC";
+    if (["kg", "kgs", "kilo", "किलो"].includes(raw)) return "KG";
+    if (["g", "gm", "gms", "gram", "grams", "ग्राम"].includes(raw)) return "G";
+    if (["ml", "मिली", "एमएल"].includes(raw)) return "ML";
+    if (["l", "ltr", "ltrs", "litre", "litres", "liter", "लीटर"].includes(raw)) return "L";
+    if (["pkt", "pkts", "pack", "packs", "packet", "packets", "पैकेट", "पाकेट", "पैक"].includes(raw)) return "PKT";
+    if (["box", "boxes", "डिब्बा", "बॉक्स"].includes(raw)) return "BOX";
+    if (["dozen", "dzn", "doz", "दर्जन"].includes(raw)) return "DOZEN";
+    if (["bag", "bags", "बोरा", "कट्टा"].includes(raw)) return "BAG";
+    if (["set", "sets", "सेट"].includes(raw)) return "SET";
+    if (["m", "mtr", "mtrs", "meter", "meters", "मीटर"].includes(raw)) return "MTR";
+    if (["btl", "btls", "bottle", "bottles", "बोतल"].includes(raw)) return "BTL";
+    const up = raw.toUpperCase();
+    return UNITS.includes(up) ? up : "PC";
   }
 
   /* ---------- THEME, LANGUAGE & PRIVACY MASK ---------- */
@@ -1056,7 +1085,7 @@
     const m = mode === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", m);
     $("themeToggleBtn").innerHTML = `<svg class="ico sm" viewBox="0 0 24 24"><use href="${m === "dark" ? "#i-sun" : "#i-moon"}"/></svg>`;
-    $("metaThemeColor").setAttribute("content", m === "dark" ? "#080c16" : "#3730a3");
+    $("metaThemeColor").setAttribute("content", m === "dark" ? "#050811" : "#1e1b4b");
     try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
   }
 
@@ -1080,6 +1109,7 @@
     if ($("prefLangSelect")) $("prefLangSelect").value = activeLang;
     if ($("voiceLangBadge")) $("voiceLangBadge").textContent = activeLang === "en" ? "EN-IN / HI" : "HI-IN / EN";
     renderSmartHints();
+    if ($("txModal") && $("txModal").classList.contains("open")) syncTxPartyUI($("tmPartySelect") ? $("tmPartySelect").value : "");
     try { localStorage.setItem(LANG_KEY, activeLang); } catch (_) {}
     renderActiveView();
     updateSecurityUI();
@@ -1089,18 +1119,18 @@
     const hints = activeLang === "hi"
       ? [
           "राजू दोस्त को 500 उधार दिया",
-          "गुप्ता दुकानदार से 2 kg चीनी 90 और तेल 150 लिया",
+          "गुप्ता से 2 PKT बिस्किट 40 और 500 ML दूध 30 लिया",
           "मोहन ग्राहक से 1200 UPI मिला"
         ]
       : activeLang === "hinglish"
         ? [
             "Raju dost ko 500 udhaar diya",
-            "Gupta shopkeeper se 2 kg cheeni 90 aur tel 150 liya",
+            "Gupta se 2 PKT biscuit 40 aur 500 ML doodh 30 liya",
             "Mohan customer se 1200 UPI mila"
           ]
         : [
             "Raju friend ko 500 udhaar diya",
-            "Gupta shopkeeper 2 kg Sugar 90 and Oil 150 got",
+            "Gupta shopkeeper 2 PKT Biscuit 40 and 500 ML Milk 30 got",
             "Mohan customer 1200 UPI received"
           ];
     $("smartHintChips").innerHTML = hints.map((h) => `<button type="button" class="hint-chip" data-hint="${esc(h)}">${esc(h)}</button>`).join("");
@@ -1662,12 +1692,26 @@
   }
 
   /* ---------- TRANSACTION MODAL (QUICK + ITEMIZED BILL) ---------- */
-  function populatePartyDropdown(selectedId) {
-    const sel = $("tmPartySelect");
-    if (!state.parties.length) {
-      sel.innerHTML = `<option value="">— Add a party first —</option>`;
+  function syncTxPartyUI(selectedId) {
+    const hasParties = state.parties.length > 0;
+    const row = $("tmPartySelectRow");
+    const box = $("tmNoPartyBox");
+    const hdrLink = $("tmQuickNewPartyBtn");
+
+    if (row) row.style.display = hasParties ? "flex" : "none";
+    if (hdrLink) hdrLink.style.display = hasParties ? "inline-flex" : "none";
+    if (box) box.hidden = hasParties;
+
+    if (!hasParties) {
+      const ipbRel = $("ipbRel");
+      if (ipbRel) {
+        ipbRel.innerHTML = RELATIONS.map((r) => `<option value="${r.id}">${esc(r[activeLang])}</option>`).join("");
+      }
+      if ($("ipbName")) $("ipbName").value = "";
       return;
     }
+
+    const sel = $("tmPartySelect");
     sel.innerHTML = state.parties
       .slice()
       .sort((a, b) => a.name.localeCompare(b.name))
@@ -1676,11 +1720,42 @@
     if (selectedId && getParty(selectedId)) sel.value = selectedId;
   }
 
+  function populatePartyDropdown(selectedId) {
+    syncTxPartyUI(selectedId);
+  }
+
+  function createInlinePartyFromTxModal() {
+    const nmEl = $("ipbName");
+    const nm = toTitleCaseSmart(nmEl ? nmEl.value : "");
+    if (!nm) {
+      toast(activeLang === "hi" ? "पहले पार्टी का नाम लिखें।" : "Type a party name first.");
+      if (nmEl) nmEl.focus();
+      return null;
+    }
+    const rel = ($("ipbRel") && $("ipbRel").value) || "customer";
+    const newPt = {
+      id: makeId("p"),
+      name: nm,
+      relation: rel,
+      phone: "",
+      address: "",
+      creditLimit: 0,
+      createdAt: localDateStr()
+    };
+    state.parties.push(newPt);
+    saveState();
+    syncTxPartyUI(newPt.id);
+    renderActiveView();
+    toast(`${nm} added & selected!`);
+    return newPt;
+  }
+
   function setTxDir(dir) {
     txModalDir = dir === "got" ? "got" : "gave";
     $("tmDirGaveBtn").classList.toggle("active", txModalDir === "gave");
     $("tmDirGotBtn").classList.toggle("active", txModalDir === "got");
     $("tmPaidNowLabel").textContent = txModalDir === "gave" ? "Received Now (₹)" : "Paid Now (₹)";
+    if (typeof updateBillTotals === "function") updateBillTotals();
   }
 
   function setTxMode(mode) {
@@ -1690,7 +1765,7 @@
     $("tmQuickWrap").hidden = txModalMode !== "quick";
     $("tmItemsWrap").hidden = txModalMode !== "items";
     if (txModalMode === "items" && !txEditItems.length) {
-      txEditItems.push({ name: "", qty: 1, unit: "pc", rate: "" });
+      txEditItems.push({ name: "", qty: 1, unit: "PC", rate: "" });
       renderItemRows();
     }
     updateBillTotals();
@@ -1705,17 +1780,28 @@
 
   function renderItemRows() {
     refreshItemDatalist();
-    $("tmItemRows").innerHTML = txEditItems.map((it, idx) => `
-      <div class="item-row" data-item-idx="${idx}">
-        <input type="text" data-item-name="${idx}" list="savedItemsDatalist" class="title-cap" value="${esc(it.name)}" placeholder="Item (e.g. Cheeni)" />
-        <input type="number" data-item-qty="${idx}" min="0" step="any" value="${esc(it.qty)}" placeholder="Qty" inputmode="decimal" />
-        <select data-item-unit="${idx}">
-          ${UNITS.map((u) => `<option value="${u}"${it.unit === u ? " selected" : ""}>${u}</option>`).join("")}
-        </select>
-        <input type="number" data-item-rate="${idx}" min="0" step="any" value="${esc(it.rate)}" placeholder="₹ Rate" inputmode="decimal" />
-        <button type="button" class="del-item-btn" data-del-item="${idx}" aria-label="Remove item">&times;</button>
-      </div>
-    `).join("");
+    $("tmItemRows").innerHTML = txEditItems.map((it, idx) => {
+      const unitNorm = normUnit(it.unit || "PC");
+      const qty = Math.max(0, round2(parseFloat(it.qty) || 0));
+      const rate = Math.max(0, round2(parseFloat(it.rate) || 0));
+      const lineTot = round2(qty * rate);
+      return `
+        <div class="item-row" data-item-idx="${idx}">
+          <div class="item-row-top">
+            <input type="text" data-item-name="${idx}" list="savedItemsDatalist" class="title-cap" value="${esc(it.name)}" placeholder="Item (e.g. Cheeni, Biscuit)" />
+            <span class="item-line-total" data-line-total="${idx}">${fmtINR(lineTot)}</span>
+            <button type="button" class="del-item-btn" data-del-item="${idx}" aria-label="Remove item">&times;</button>
+          </div>
+          <div class="item-row-bottom">
+            <input type="number" data-item-qty="${idx}" min="0" step="any" value="${esc(it.qty)}" placeholder="Qty" inputmode="decimal" />
+            <select data-item-unit="${idx}" aria-label="Unit">
+              ${UNITS.map((u) => `<option value="${u}"${unitNorm === u ? " selected" : ""}>${u}</option>`).join("")}
+            </select>
+            <input type="number" data-item-rate="${idx}" min="0" step="any" value="${esc(it.rate)}" placeholder="₹ Rate" inputmode="decimal" />
+          </div>
+        </div>
+      `;
+    }).join("");
     updateBillTotals();
   }
 
@@ -1729,7 +1815,7 @@
       if (qty > 0 && rate > 0) {
         const total = round2(qty * rate);
         subtotal += total;
-        clean.push({ name: name || "Item", qty, unit: it.unit || "pc", rate, total });
+        clean.push({ name: name || "Item", qty, unit: normUnit(it.unit || "PC"), rate, total });
       }
     });
     subtotal = round2(subtotal);
@@ -1743,8 +1829,28 @@
     return { clean, subtotal, discount, taxPct, taxAmt, grandTotal, paidNow, remaining };
   }
 
+  function syncSaveBtnLabel() {
+    const btn = $("tmSaveBtn");
+    if (!btn) return;
+    const base = (I18N[activeLang] && I18N[activeLang].btnSaveEntry) || "Save Entry";
+    if (txModalMode === "items") {
+      const b = calcItemizedTotals();
+      btn.textContent = b.grandTotal > 0 ? `${base} • ${fmtINR(b.grandTotal)}` : base;
+    } else {
+      const amt = round2(parseFloat($("tmAmount").value) || 0);
+      btn.textContent = amt > 0 ? `${base} • ${fmtINR(amt)}` : base;
+    }
+  }
+
   function updateBillTotals() {
-    if (txModalMode !== "items") return;
+    if (txModalMode !== "items") { syncSaveBtnLabel(); return; }
+    txEditItems.forEach((it, idx) => {
+      const el = document.querySelector(`[data-line-total="${idx}"]`);
+      if (!el) return;
+      const qty = Math.max(0, round2(parseFloat(it.qty) || 0));
+      const rate = Math.max(0, round2(parseFloat(it.rate) || 0));
+      el.textContent = fmtINR(round2(qty * rate));
+    });
     const b = calcItemizedTotals();
     $("tmBillTotalBox").innerHTML = `
       <div><span>Subtotal (${b.clean.length} item${b.clean.length === 1 ? "" : "s"})</span><strong>${fmtINR(b.subtotal)}</strong></div>
@@ -1753,6 +1859,7 @@
       <div class="grand"><span>Total Bill</span><strong>${fmtINR(b.grandTotal)}</strong></div>
       ${b.paidNow > 0 ? `<div><span>${txModalDir === "gave" ? "Received Now" : "Paid Now"} (auto counter entry)</span><strong>${fmtINR(b.paidNow)} • Bal ${fmtINR(Math.max(0, b.remaining))}</strong></div>` : ""}
     `;
+    syncSaveBtnLabel();
   }
 
   function openTxModal(opts = {}) {
@@ -1775,12 +1882,12 @@
     updatePhotoPreviewUI();
 
     if (editTx && editTx.items && editTx.items.length) {
-      txEditItems = editTx.items.map((x) => ({ name: x.name, qty: x.qty, unit: x.unit, rate: x.rate }));
+      txEditItems = editTx.items.map((x) => ({ name: x.name, qty: x.qty, unit: normUnit(x.unit), rate: x.rate }));
       setTxMode("items");
       renderItemRows();
       $("tmAmount").value = "";
     } else if (opts.items && opts.items.length) {
-      txEditItems = opts.items.map((x) => ({ name: x.name, qty: x.qty, unit: x.unit, rate: x.rate }));
+      txEditItems = opts.items.map((x) => ({ name: x.name, qty: x.qty, unit: normUnit(x.unit), rate: x.rate }));
       setTxMode("items");
       renderItemRows();
       $("tmAmount").value = "";
@@ -1791,7 +1898,9 @@
     }
 
     $("tmDeleteBtn").style.display = editTx ? "inline-flex" : "none";
+    syncSaveBtnLabel();
     openModal("txModal");
+    const mb = document.querySelector("#txModal .modal-body"); if (mb) mb.scrollTop = 0;
   }
 
   function updatePhotoPreviewUI() {
@@ -1810,10 +1919,17 @@
   function handleSaveTx(e) {
     e.preventDefault();
     const editId = $("tmEditId").value.trim();
-    const partyId = $("tmPartySelect").value;
+    let partyId = state.parties.length ? $("tmPartySelect").value : "";
     if (!partyId || !getParty(partyId)) {
-      toast("Add or select a party first.");
-      openPartyModal(null);
+      if ($("ipbName") && $("ipbName").value.trim()) {
+        const created = createInlinePartyFromTxModal();
+        if (created) partyId = created.id;
+      }
+    }
+    if (!partyId || !getParty(partyId)) {
+      toast(activeLang === "hi" ? "पहले पार्टी जोड़ें या चुनें।" : "Add or select a party first.");
+      if (!state.parties.length && $("ipbName")) $("ipbName").focus();
+      else openPartyModal(null);
       return;
     }
 
@@ -2260,22 +2376,22 @@
       { id: makeId("t"), partyId: p1, dir: "gave", amount: 1500, date: shiftDate(t, -12), dueDate: shiftDate(t, -2), mode: "UPI", note: "Bike Repair Udhaar", lang: activeLang, items: [], discount: 0, taxPct: 0, photo: "", createdAt: Date.now() - 50000 },
       { id: makeId("t"), partyId: p1, dir: "got", amount: 500, date: shiftDate(t, -4), dueDate: "", mode: "Cash", note: "Partial Return", lang: activeLang, items: [], discount: 0, taxPct: 0, photo: "", createdAt: Date.now() - 40000 },
       { id: makeId("t"), partyId: p2, dir: "got", amount: 460, date: shiftDate(t, -2), dueDate: "", mode: "Credit", note: "Monthly Ration Samaan", lang: activeLang, items: [
-        { name: "Cheeni", qty: 2, unit: "kg", rate: 45, total: 90 },
+        { name: "Cheeni", qty: 2, unit: "KG", rate: 45, total: 90 },
         { name: "Mustard Oil", qty: 1, unit: "L", rate: 170, total: 170 },
-        { name: "Chai Patti", qty: 1, unit: "pack", rate: 200, total: 200 }
+        { name: "Chai Patti", qty: 1, unit: "PKT", rate: 200, total: 200 }
       ], discount: 0, taxPct: 0, photo: "", createdAt: Date.now() - 30000 },
       { id: makeId("t"), partyId: p3, dir: "got", amount: 4800, date: shiftDate(t, -8), dueDate: shiftDate(t, 5), mode: "Bank", note: "Stock Purchase Invoice #104", lang: activeLang, items: [
-        { name: "Packing Box", qty: 20, unit: "pc", rate: 90, total: 1800 },
-        { name: "Raw Material Roll", qty: 3, unit: "set", rate: 1000, total: 3000 }
+        { name: "Packing Box", qty: 20, unit: "PC", rate: 90, total: 1800 },
+        { name: "Raw Material Roll", qty: 3, unit: "SET", rate: 1000, total: 3000 }
       ], discount: 0, taxPct: 0, photo: "", createdAt: Date.now() - 20000 },
       { id: makeId("t"), partyId: p4, dir: "gave", amount: 2250, date: shiftDate(t, -1), dueDate: shiftDate(t, 7), mode: "Cash", note: "Seat Cover Order Bill", lang: activeLang, items: [
-        { name: "Seat Cover Premium", qty: 3, unit: "set", rate: 750, total: 2250 }
+        { name: "Seat Cover Premium", qty: 3, unit: "SET", rate: 750, total: 2250 }
       ], discount: 0, taxPct: 0, photo: "", createdAt: Date.now() - 10000 }
     );
     rememberCatalogItems([
-      { name: "Cheeni", rate: 45, unit: "kg" },
+      { name: "Cheeni", rate: 45, unit: "KG" },
       { name: "Mustard Oil", rate: 170, unit: "L" },
-      { name: "Chai Patti", rate: 200, unit: "pack" }
+      { name: "Chai Patti", rate: 200, unit: "PKT" }
     ]);
     if (!state.meta.bizName) state.meta.bizName = "Ansari Enterprises";
     saveState();
@@ -2573,10 +2689,21 @@
     on($("tmDirGaveBtn"), "click", () => setTxDir("gave"));
     on($("tmDirGotBtn"), "click", () => setTxDir("got"));
     on($("tmQuickNewPartyBtn"), "click", () => openPartyModal(null));
+    on($("tmQuickNewSideBtn"), "click", () => openPartyModal(null));
+    on($("ipbAddBtn"), "click", createInlinePartyFromTxModal);
+    on($("ipbMoreBtn"), "click", () => {
+      const typed = $("ipbName") ? toTitleCaseSmart($("ipbName").value) : "";
+      const rel = ($("ipbRel") && $("ipbRel").value) || "customer";
+      openPartyModal(null, typed, rel);
+    });
+    on($("ipbName"), "keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); createInlinePartyFromTxModal(); }
+    });
+    on($("tmAmount"), "input", syncSaveBtnLabel);
     on($("tmModeQuickBtn"), "click", () => setTxMode("quick"));
     on($("tmModeItemsBtn"), "click", () => setTxMode("items"));
     on($("tmAddItemRowBtn"), "click", () => {
-      txEditItems.push({ name: "", qty: 1, unit: "pc", rate: "" });
+      txEditItems.push({ name: "", qty: 1, unit: "PC", rate: "" });
       renderItemRows();
     });
     on($("tmItemRows"), "input", (e) => {
@@ -2591,11 +2718,11 @@
         const match = state.itemCatalog[toTitleCaseSmart(el.value)];
         if (match && !txEditItems[i].rate) {
           txEditItems[i].rate = match.rate;
-          txEditItems[i].unit = match.unit;
+          txEditItems[i].unit = normUnit(match.unit);
           const rInp = row.querySelector(`[data-item-rate="${i}"]`);
           const uSel = row.querySelector(`[data-item-unit="${i}"]`);
           if (rInp) rInp.value = match.rate;
-          if (uSel) uSel.value = match.unit;
+          if (uSel) uSel.value = normUnit(match.unit);
         }
       } else if (el.hasAttribute("data-item-qty")) txEditItems[i].qty = el.value;
       else if (el.hasAttribute("data-item-rate")) txEditItems[i].rate = el.value;
