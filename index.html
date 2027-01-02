@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>HisaabOS — Smart Khata, Voice Entry &amp; Itemized Ledger</title>
   <meta name="description" content="Next-gen private Khata &amp; business ledger. Voice &amp; smart-text entries, itemized bills, Customer/Supplier/Friend tags, auto Title-Case, Hindi/English/Hinglish, App Lock password, WhatsApp reminders &amp; A4 statements." />
-  <meta name="theme-color" content="#3730a3" id="metaThemeColor" />
+  <meta name="theme-color" content="#1e1b4b" id="metaThemeColor" />
   <link rel="canonical" href="https://sahilansari-ui.github.io/khatapro/" />
-  <link rel="manifest" href="./manifest.json?v=1" />
+  <link rel="manifest" href="./manifest.json?v=2" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='55%25' stop-color='%233730a3'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='120' fill='url(%23g)'/%3E%3Cpath d='M156 142h52v90h96v-90h52v228h-52v-92h-96v92h-52z' fill='%23ffffff'/%3E%3Ccircle cx='376' cy='136' r='28' fill='%2334d399'/%3E%3C/svg%3E" />
 
   <meta property="og:title" content="HisaabOS — Smart Khata &amp; Itemized Business Ledger" />
@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./style.css?v=1" />
+  <link rel="stylesheet" href="./style.css?v=2" />
 </head>
 <body>
 
@@ -249,7 +249,7 @@
             <button id="voiceMicBtn" type="button" class="mic-btn" title="Speak Entry" aria-label="Speak entry using microphone">
               <svg class="ico" viewBox="0 0 24 24"><use href="#i-mic"/></svg>
             </button>
-            <input id="smartInput" type="text" class="smart-inp" placeholder="e.g. Raju dost ko 500 udhaar diya • Gupta se 2 kg cheeni 90 ki liya" aria-label="Type or speak entry" />
+            <input id="smartInput" type="text" class="smart-inp" placeholder="e.g. Raju ko 500 diya • 2 PKT biscuit 40" aria-label="Type or speak entry" />
             <button id="smartParseBtn" type="button" class="btn btn-primary btn-sm" data-i18n="smartParse">Parse</button>
           </div>
 
@@ -662,6 +662,7 @@
   <!-- ==================== MODAL 1: ADD / EDIT PARTY ==================== -->
   <div id="partyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="partyModalTitle">
     <div class="modal-box">
+      <div class="modal-handle" aria-hidden="true"></div>
       <div class="modal-head">
         <h3 id="partyModalTitle"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-users"/></svg> <span id="partyModalTitleTxt">Add New Party</span></h3>
         <button type="button" class="icon-btn sm" data-close-modal="partyModal" aria-label="Close"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
@@ -709,6 +710,7 @@
   <!-- ==================== MODAL 2: ADD / EDIT TRANSACTION (QUICK + ITEMIZED BILL) ==================== -->
   <div id="txModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
     <div class="modal-box tx-box">
+      <div class="modal-handle" aria-hidden="true"></div>
       <div class="modal-head">
         <h3 id="txModalTitle"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-receipt"/></svg> <span id="txModalTitleTxt">New Entry</span></h3>
         <button type="button" class="icon-btn sm" data-close-modal="txModal" aria-label="Close"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
@@ -729,12 +731,28 @@
             </button>
           </div>
 
-          <!-- Party selector + inline quick new party -->
+          <!-- Party selector + inline quick-create when empty -->
           <div class="field">
-            <label for="tmPartySelect" data-i18n="lblParty">Party / Contact *</label>
-            <div style="display:flex;gap:7px;">
+            <div class="field-head-inline">
+              <label for="tmPartySelect" data-i18n="lblParty">Party / Contact *</label>
+              <button id="tmQuickNewPartyBtn" type="button" class="inline-add-link" title="Add new party">+ New Party</button>
+            </div>
+            <div id="tmPartySelectRow" style="display:flex;gap:7px;">
               <select id="tmPartySelect" style="flex:1;"></select>
-              <button id="tmQuickNewPartyBtn" type="button" class="btn btn-soft btn-sm" title="Add new party">+ New</button>
+              <button id="tmQuickNewSideBtn" type="button" class="btn btn-soft btn-sm" title="Add new party">+ New</button>
+            </div>
+            <div id="tmNoPartyBox" class="inline-party-box" hidden>
+              <div class="ipb-head">
+                <strong data-i18n="quickPartyTitle">No party added yet — add directly here:</strong>
+              </div>
+              <div class="ipb-row">
+                <input id="ipbName" type="text" class="title-cap" maxlength="60" placeholder="Party name (e.g. Raju Sharma)" />
+                <select id="ipbRel" aria-label="Party relation"></select>
+              </div>
+              <div class="ipb-actions">
+                <button id="ipbAddBtn" type="button" class="btn btn-primary btn-sm" data-i18n="quickPartyBtn">Add &amp; Select</button>
+                <button id="ipbMoreBtn" type="button" class="btn btn-sm" data-i18n="quickPartyMore">Full Form (Phone/Limit)</button>
+              </div>
             </div>
           </div>
 
@@ -818,7 +836,7 @@
           <div class="field">
             <label for="tmNote" data-i18n="lblNote">Details / Remark (Auto Title-Case)</label>
             <div style="display:flex;gap:7px;">
-              <input id="tmNote" type="text" class="title-cap" maxlength="160" placeholder="e.g. Monthly Ration / Advance For Bike Repair" style="flex:1;" />
+              <input id="tmNote" type="text" class="title-cap" maxlength="160" placeholder="e.g. Monthly ration, bike repair advance..." style="flex:1;" />
               <button id="tmNoteMicBtn" type="button" class="icon-btn" title="Speak remark" aria-label="Speak remark">
                 <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-mic"/></svg>
               </button>
@@ -831,7 +849,7 @@
             <svg class="ico sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg> <span data-i18n="btnDelete">Delete</span>
           </button>
           <button type="button" class="btn btn-sm" data-close-modal="txModal" data-i18n="btnCancel">Cancel</button>
-          <button type="submit" class="btn btn-primary btn-sm" data-i18n="btnSaveEntry">Save Entry</button>
+          <button id="tmSaveBtn" type="submit" class="btn btn-primary btn-sm" data-i18n="btnSaveEntry">Save Entry</button>
         </div>
       </form>
     </div>
@@ -840,6 +858,7 @@
   <!-- ==================== MODAL 3: PRINTABLE A4 STATEMENT & RECEIPT ==================== -->
   <div id="statementModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stmtModalTitle">
     <div class="modal-box wide-box">
+      <div class="modal-handle" aria-hidden="true"></div>
       <div class="modal-head">
         <h3 id="stmtModalTitle"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-print"/></svg> <span data-i18n="stmtTitle">Account Statement</span></h3>
         <button type="button" class="icon-btn sm" data-close-modal="statementModal" aria-label="Close"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
@@ -939,6 +958,6 @@
   <!-- TOAST -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./app.js?v=1"></script>
+  <script src="./app.js?v=2"></script>
 </body>
 </html>
